@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#12325f">
+    <meta name="description" content="Move, jump, match a gift, and share a little holiday joy in Christmas × Microsoft.">
+    <title>Christmas × Microsoft</title>
+    <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/static/styles.css">
+    <script type="module" src="/static/js/app.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to game</a>
+    <div class="snow" aria-hidden="true"></div>
+
+    <header class="topbar">
+      <button class="brand" id="about-button" type="button" aria-label="About the game and rules">
+        <img src="/assets/logo.svg" alt="">
+        <span>Christmas <b>×</b> Microsoft</span>
+      </button>
+
+      <div class="live-score" id="live-score" hidden aria-live="polite">
+        <span class="live-score__points"><b id="live-points">0</b> pts</span>
+        <span class="live-score__round" id="live-round">Jump 1 / 21</span>
+      </div>
+
+      <nav class="topbar-actions" aria-label="Main navigation">
+        <div class="best-pill" id="best-pill" hidden>
+          <span>Best</span>
+          <b id="header-best">0</b>
+        </div>
+        <button class="icon-button" id="leaderboard-button" type="button" aria-label="View leaderboard" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V10h4v11H5Zm5 0V3h4v18h-4Zm5 0v-7h4v7h-4ZM3 21h18" /></svg>
+          <span>Ranks</span>
+        </button>
+        <button class="profile-button" id="profile-button" type="button" hidden>
+          <span class="profile-button__avatar" id="header-avatar">S</span>
+          <span id="header-username">Player</span>
+        </button>
+      </nav>
+    </header>
+
+    <div class="notice" id="notice" role="status" aria-live="polite" hidden></div>
+
+    <main id="main">
+      <section class="landing view" id="landing-view" data-view="landing">
+        <div class="hero">
+          <div class="hero-copy">
+            <p class="eyebrow">One jump. One happy gift.</p>
+            <h1>Move into a<br><span>merry match.</span></h1>
+            <p class="hero-lead">Your front camera tracks your body and hands. Match Santa's gift to the lift, then jump for <strong>5 points.</strong></p>
+
+            <div class="hero-actions" id="signed-out-actions">
+              <button class="primary-button" id="microsoft-login-button" type="button">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 2h9v9H2z" fill="#f25022"/><path d="M13 2h9v9h-9z" fill="#7fba00"/><path d="M2 13h9v9H2z" fill="#00a4ef"/><path d="M13 13h9v9h-9z" fill="#ffb900"/></svg>
+                Sign in with Microsoft
+              </button>
+              <p class="privacy-note">Camera frames stay on your device.</p>
+            </div>
+
+            <div class="hero-actions" id="signed-in-actions" hidden>
+              <button class="primary-button" id="start-button" type="button">
+                <span aria-hidden="true">&#9654;</span>
+                Play
+              </button>
+              <button class="soft-button" id="resume-button" type="button" hidden>Resume</button>
+            </div>
+
+            <form class="dev-login" id="dev-login-form" hidden>
+              <label for="dev-username">Local test player</label>
+              <div>
+                <input id="dev-username" name="username" minlength="3" maxlength="24" pattern="[A-Za-z0-9_.-]{3,24}" placeholder="festive_player" required autocomplete="nickname">
+                <button type="submit">Enter</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="hero-scene" aria-label="Santa delivering a gift to a festive lift">
+            <div class="hero-glow"></div>
+            <div class="hero-lift">
+              <span class="mini-person mini-person--smile">O</span>
+              <span class="mini-person">?</span>
+              <span class="mini-person mini-person--smile">O</span>
+            </div>
+            <img class="hero-santa" src="/assets/santa.svg" alt="Cartoon Santa">
+            <img class="hero-gift" id="hero-gift" src="/assets/symbols/copilot.svg" alt="Festive gift symbol">
+            <span class="spark spark--one"></span>
+            <span class="spark spark--two"></span>
+            <span class="spark spark--three"></span>
+          </div>
+        </div>
+
+        <div class="rule-strip" aria-label="How to play">
+          <article>
+            <span class="rule-number">1</span>
+            <div><b>Allow camera</b><small>or use the buttons</small></div>
+          </article>
+          <article>
+            <span class="rule-number">2</span>
+            <div><b>Move left or right</b><small>raise your hands to see</small></div>
+          </article>
+          <article>
+            <span class="rule-number">3</span>
+            <div><b>Jump at the match</b><small>get 5 points</small></div>
+          </article>
+          <button class="text-button" id="rules-button" type="button">Rules</button>
+        </div>
+      </section>
+
+      <section class="game-view view" id="game-view" data-view="game" hidden>
+        <div class="game-heading">
+          <div>
+            <span class="eyebrow" id="level-label">Level 1</span>
+            <h2 id="gift-instruction">Match this gift</h2>
+          </div>
+          <div class="gift-chip">
+            <span>Santa has</span>
+            <img id="current-gift" src="/assets/symbols/office.svg" alt="Current gift">
+            <b id="current-gift-name">Office</b>
+          </div>
+        </div>
+
+        <div class="play-layout">
+          <section class="game-scene" id="game-scene" data-level="1" aria-label="Gift delivery elevators">
+            <div class="aurora aurora--left"></div>
+            <div class="aurora aurora--right"></div>
+            <div class="lift-label">Pick the matching lift</div>
+            <div class="lift-grid" id="lift-grid"></div>
+            <div class="santa-zone">
+              <div class="santa-shadow"></div>
+              <div class="santa-player" id="santa-player">
+                <img src="/assets/santa.svg" alt="Santa ready to deliver">
+                <img class="santa-avatar" id="santa-avatar" alt="Your Santa face" hidden>
+              </div>
+              <div class="flying-gift" id="flying-gift">
+                <img src="/assets/symbols/office.svg" alt="">
+              </div>
+            </div>
+            <div class="selected-lane" id="selected-lane" aria-live="polite">Lift 1 selected</div>
+            <div class="score-burst" id="score-burst" aria-hidden="true">+5</div>
+          </section>
+
+          <aside class="camera-panel" aria-label="Front camera tracker">
+            <div class="camera-stage">
+              <video id="camera-video" autoplay playsinline muted></video>
+              <canvas id="camera-canvas"></canvas>
+              <div class="camera-empty" id="camera-empty">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 8 19 5v14l-4-3v2H5V6h10v2ZM3 3v3H1V4a3 3 0 0 1 3-3h2v2H3ZM18 3h2V1h-2v2ZM23 4h-2V2h2v2Z"/></svg>
+                <b>Camera ready when you are</b>
+              </div>
+              <span class="hand-state" id="hand-state">Hands below shoulders</span>
+            </div>
+            <div class="camera-status">
+              <span class="status-dot" id="camera-dot"></span>
+              <span id="camera-status">Camera is off</span>
+            </div>
+            <p class="camera-privacy">No video leaves this device.</p>
+            <button class="soft-button camera-toggle" id="camera-toggle" type="button">Turn camera on</button>
+          </aside>
+        </div>
+
+        <div class="game-controls" aria-label="Game controls">
+          <button class="control-button" id="lane-left" type="button" aria-label="Choose lift on the left">
+            <span aria-hidden="true">&#8592;</span><small>Left</small>
+          </button>
+          <button class="jump-button" id="jump-button" type="button">
+            <span class="jump-icon" aria-hidden="true">&#8593;</span>
+            <b>Jump &amp; gift</b>
+            <small>Space</small>
+          </button>
+          <button class="control-button" id="lane-right" type="button" aria-label="Choose lift on the right">
+            <span aria-hidden="true">&#8594;</span><small>Right</small>
+          </button>
+        </div>
+      </section>
+
+      <section class="board-view view" id="leaderboard-view" data-view="leaderboard" hidden>
+        <div class="view-heading">
+          <div>
+            <p class="eyebrow">Gift-sharing stars</p>
+            <h2>Top 10</h2>
+          </div>
+          <button class="soft-button" id="back-to-home" type="button">&#8592; Play</button>
+        </div>
+        <div class="leaderboard-shell">
+          <ol id="leaderboard-list" class="leaderboard-list"></ol>
+          <div class="personal-rank" id="personal-rank"></div>
+          <div class="board-empty" id="board-empty" hidden>Finish a 21-jump game to join the board.</div>
+        </div>
+      </section>
+    </main>
+
+    <footer>created for fun Merry Christmas Everyone</footer>
+
+    <dialog class="dialog" id="about-dialog">
+      <button class="dialog-close" data-close="about-dialog" aria-label="Close" type="button">&#215;</button>
+      <img class="dialog-logo" src="/assets/logo.svg" alt="">
+      <p class="eyebrow">Christmas × Microsoft</p>
+      <h2>Match gifts. Make smiles.</h2>
+      <ol class="rules-list">
+        <li><b>Allow your front camera.</b><span>Your body chooses a lift. Buttons and keyboard work too.</span></li>
+        <li><b>Look at Santa's gift.</b><span>Teen trios hold Office, Clipchamp, or Xbox. Youngster trios hold Azure, GitHub, LinkedIn, or Copilot.</span></li>
+        <li><b>Jump at a matching lift.</b><span>The smiling side pair holds the same symbol the center person wants. A match gives 5 points.</span></li>
+        <li><b>Keep moving.</b><span>Level 1 has 2 lifts. At jump 11, Level 2 opens 3 lifts. Every 21-jump run contains each of the 7 gifts exactly 3 times.</span></li>
+      </ol>
+      <p class="dialog-note">Camera tracking happens in your browser. Video is never uploaded or stored.</p>
+    </dialog>
+
+    <dialog class="dialog profile-dialog" id="profile-dialog">
+      <button class="dialog-close" data-close="profile-dialog" aria-label="Close" type="button">&#215;</button>
+      <p class="eyebrow">Your profile</p>
+      <h2 id="profile-title">Player</h2>
+      <div class="profile-visual">
+        <img id="profile-santa-preview" src="/assets/santa.svg" alt="Santa face preview">
+        <label class="upload-label" for="avatar-file">Add your photo</label>
+        <input id="avatar-file" type="file" accept="image/png,image/jpeg,image/webp">
+      </div>
+      <form id="profile-form" class="profile-form">
+        <label for="profile-username">Username</label>
+        <input id="profile-username" minlength="3" maxlength="24" pattern="[A-Za-z0-9_.-]{3,24}" required>
+        <button class="primary-button" type="submit">Save</button>
+      </form>
+      <section class="history-section">
+        <h3>Recent games</h3>
+        <div id="history-list"></div>
+      </section>
+      <div class="profile-actions">
+        <button class="soft-button" id="share-profile-score" type="button">Share best score</button>
+        <button class="text-button" id="sign-out-button" type="button">Sign out</button>
+        <button class="danger-button" id="delete-profile-button" type="button">Delete profile</button>
+      </div>
+    </dialog>
+
+    <dialog class="dialog finish-dialog" id="finish-dialog">
+      <p class="eyebrow">All gifts shared</p>
+      <div class="finish-spark" aria-hidden="true">&#10022;</div>
+      <h2 id="finish-score">105 points</h2>
+      <p id="finish-copy">Santa is smiling.</p>
+      <div class="dialog-buttons">
+        <button class="primary-button" id="play-again-button" type="button">Play again</button>
+        <button class="soft-button" id="share-finish-button" type="button">Share score</button>
+      </div>
+    </dialog>
+
+    <dialog class="dialog share-dialog" id="share-dialog">
+      <button class="dialog-close" data-close="share-dialog" aria-label="Close" type="button">&#215;</button>
+      <p class="eyebrow">Your festive scorecard</p>
+      <h2>Share the smile</h2>
+      <img id="share-preview" class="share-preview" alt="Your Christmas × Microsoft scorecard">
+      <p class="share-note" id="share-note">Download the card, then attach it where you post. WhatsApp can also open with the caption filled in.</p>
+      <button class="primary-button" id="native-share-button" type="button">Share card</button>
+      <button class="soft-button" id="download-card-button" type="button">Download PNG</button>
+      <div class="platforms" aria-label="Share platform handoffs">
+        <button type="button" data-platform="linkedin">LinkedIn</button>
+        <button type="button" data-platform="facebook">Facebook</button>
+        <button type="button" data-platform="whatsapp">WhatsApp</button>
+        <button type="button" data-platform="instagram">Instagram</button>
+        <button type="button" data-platform="youtube">YouTube</button>
+      </div>
+      <button class="text-button" id="copy-caption-button" type="button">Copy caption</button>
+    </dialog>
+
+    <dialog class="dialog confirm-dialog" id="delete-dialog">
+      <h2>Delete everything?</h2>
+      <p>Your profile, score history, game runs, and photo will be removed permanently.</p>
+      <div class="dialog-buttons">
+        <button class="danger-button" id="confirm-delete-button" type="button">Delete</button>
+        <button class="soft-button" data-close="delete-dialog" type="button">Keep profile</button>
+      </div>
+    </dialog>
+  </body>
+</html>

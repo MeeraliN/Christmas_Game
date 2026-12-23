@@ -1,0 +1,46 @@
+name: Deploy to Azure
+
+on:
+  workflow_dispatch:
+    inputs:
+      resource_group:
+        description: Azure resource group
+        required: true
+        type: string
+      location:
+        description: Azure region
+        required: true
+        default: centralindia
+        type: string
+      name_prefix:
+        description: Lowercase 3-18 character resource prefix
+        required: true
+        default: xmasmicrosoft
+        type: string
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - name: Run deployment
+        shell: pwsh
+        env:
+          AZURE_RESOURCE_GROUP: ${{ inputs.resource_group }}
+          AZURE_LOCATION: ${{ inputs.location }}
+          AZURE_APP_NAME_PREFIX: ${{ inputs.name_prefix }}
+          BUDGET_CONTACT_EMAIL: ${{ secrets.BUDGET_CONTACT_EMAIL }}
+          MICROSOFT_CLIENT_ID: ${{ secrets.MICROSOFT_CLIENT_ID }}
+          MICROSOFT_CLIENT_SECRET: ${{ secrets.MICROSOFT_CLIENT_SECRET }}
+          SESSION_SECRET: ${{ secrets.SESSION_SECRET }}
+        run: ./scripts/deploy-azure.ps1

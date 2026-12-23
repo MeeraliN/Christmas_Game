@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-labelledby="t">
+  <title id="t">Xbox-inspired symbol</title>
+  <rect width="96" height="96" rx="24" fill="#fff" opacity=".96"/>
+  <circle cx="48" cy="48" r="38" fill="#107c10"/>
+  <path d="M20 20c18 4 23 14 28 21 5-7 10-17 28-21 17 14 18 39 4 55-3-14-13-22-32-38C29 53 19 61 16 75 2 58 3 34 20 20z" fill="#fff"/>
+  <path d="M48 51L30 31 20 20c-1 14 7 27 28 42 20-14 29-28 28-42L66 31z" fill="#dcf7dc"/>
+</svg>

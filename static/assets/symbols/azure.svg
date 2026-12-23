@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-labelledby="t">
+  <title id="t">Azure symbol</title>
+  <rect width="96" height="96" rx="24" fill="#fff" opacity=".96"/>
+  <path d="M43 14H27L9 77h18z" fill="#0089d6"/>
+  <path d="M43 14l17 46-15 18H16l25-14z" fill="#0078d4"/>
+  <path d="M60 60l9-21 18 38H45z" fill="#00a4ef"/>
+</svg>
