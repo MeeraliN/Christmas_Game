@@ -4,8 +4,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#12325f">
-    <meta name="description" content="Move, jump, match a gift, and share a little holiday joy in Christmas × Microsoft.">
-    <title>Christmas × Microsoft</title>
+    <meta name="description" content="Move, jump, match a gift, and share a little holiday joy in Christmas Game.">
+    <title>Christmas Game</title>
     <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
     <link rel="stylesheet" href="/static/styles.css">
     <script type="module" src="/static/js/app.js"></script>
@@ -17,7 +17,7 @@
     <header class="topbar">
       <button class="brand" id="about-button" type="button" aria-label="About the game and rules">
         <img src="/assets/logo.svg" alt="">
-        <span>Christmas <b>×</b> Microsoft</span>
+        <span>Christmas Game</span>
       </button>
 
       <div class="live-score" id="live-score" hidden aria-live="polite">
@@ -42,6 +42,7 @@
     </header>
 
     <div class="notice" id="notice" role="status" aria-live="polite" hidden></div>
+    <div class="limit-banner" id="cost-limit-banner" role="status" aria-live="polite" hidden>Limit reached</div>
 
     <main id="main">
       <section class="landing view" id="landing-view" data-view="landing">
@@ -196,7 +197,7 @@
     <dialog class="dialog" id="about-dialog">
       <button class="dialog-close" data-close="about-dialog" aria-label="Close" type="button">&#215;</button>
       <img class="dialog-logo" src="/assets/logo.svg" alt="">
-      <p class="eyebrow">Christmas × Microsoft</p>
+      <p class="eyebrow">Christmas Game</p>
       <h2>Match gifts. Make smiles.</h2>
       <ol class="rules-list">
         <li><b>Allow your front camera.</b><span>Your body chooses a lift. Buttons and keyboard work too.</span></li>
@@ -247,7 +248,7 @@
       <button class="dialog-close" data-close="share-dialog" aria-label="Close" type="button">&#215;</button>
       <p class="eyebrow">Your festive scorecard</p>
       <h2>Share the smile</h2>
-      <img id="share-preview" class="share-preview" alt="Your Christmas × Microsoft scorecard">
+      <img id="share-preview" class="share-preview" alt="Your Christmas Game scorecard">
       <p class="share-note" id="share-note">Download the card, then attach it where you post. WhatsApp can also open with the caption filled in.</p>
       <button class="primary-button" id="native-share-button" type="button">Share card</button>
       <button class="soft-button" id="download-card-button" type="button">Download PNG</button>

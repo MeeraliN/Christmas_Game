@@ -2,7 +2,8 @@ param(
     [string]$ResourceGroup = $env:AZURE_RESOURCE_GROUP,
     [string]$Location = $env:AZURE_LOCATION,
     [string]$NamePrefix = $env:AZURE_APP_NAME_PREFIX,
-    [string]$BudgetContactEmail = $env:BUDGET_CONTACT_EMAIL
+    [string]$BudgetContactEmail = $env:BUDGET_CONTACT_EMAIL,
+    [int]$BudgetAmount = 50
 )
 
 $ErrorActionPreference = "Stop"
@@ -19,6 +20,9 @@ if (-not $MicrosoftClientId -or -not $MicrosoftClientSecret -or -not $SessionSec
 if ($SessionSecret.Length -lt 32) {
     throw "SESSION_SECRET must contain at least 32 random characters."
 }
+if ($BudgetAmount -lt 1 -or $BudgetAmount -gt 50) {
+    throw "BudgetAmount must be from US$1 through US$50."
+}
 
 az account show --output none
 if ($LASTEXITCODE -ne 0) {
@@ -27,6 +31,36 @@ if ($LASTEXITCODE -ne 0) {
 
 if ((az group exists --name $ResourceGroup).Trim() -ne "true") {
     az group create --name $ResourceGroup --location $Location --output none
+}
+
+$existingAppName = az webapp list `
+    --resource-group $ResourceGroup `
+    --query "[0].name" `
+    --output tsv
+$costLimitReached = $false
+$costLimitStateMonth = (Get-Date).ToUniversalTime().ToString("yyyy-MM")
+$costLimitManualOverride = $false
+if ($existingAppName) {
+    $costLimitValue = az webapp config appsettings list `
+        --resource-group $ResourceGroup `
+        --name $existingAppName `
+        --query "[?name=='COST_LIMIT_REACHED'].value | [0]" `
+        --output tsv
+    $costLimitReached = $costLimitValue -eq "true"
+    $stateMonthValue = az webapp config appsettings list `
+        --resource-group $ResourceGroup `
+        --name $existingAppName `
+        --query "[?name=='COST_LIMIT_STATE_MONTH'].value | [0]" `
+        --output tsv
+    if ($stateMonthValue) {
+        $costLimitStateMonth = $stateMonthValue
+    }
+    $manualOverrideValue = az webapp config appsettings list `
+        --resource-group $ResourceGroup `
+        --name $existingAppName `
+        --query "[?name=='COST_LIMIT_MANUAL_OVERRIDE'].value | [0]" `
+        --output tsv
+    $costLimitManualOverride = $manualOverrideValue -eq "true"
 }
 
 $temporaryDirectory = Join-Path ([IO.Path]::GetTempPath()) "christmas-game-$([guid]::NewGuid())"
@@ -44,7 +78,11 @@ try {
             microsoftClientId    = @{ value = $MicrosoftClientId }
             microsoftClientSecret = @{ value = $MicrosoftClientSecret }
             sessionSecret        = @{ value = $SessionSecret }
+            budgetAmount         = @{ value = $BudgetAmount }
             budgetContactEmail   = @{ value = $BudgetContactEmail }
+            costLimitReached     = @{ value = $costLimitReached }
+            costLimitStateMonth  = @{ value = $costLimitStateMonth }
+            costLimitManualOverride = @{ value = $costLimitManualOverride }
         }
     }
     $parameters | ConvertTo-Json -Depth 8 | Set-Content -Path $parametersPath -Encoding utf8
@@ -68,6 +106,12 @@ try {
         throw "The Azure deployment did not return a web app name."
     }
     $appName = $appName.Trim()
+    $url = az webapp show `
+        --resource-group $ResourceGroup `
+        --name $appName `
+        --query "defaultHostName" `
+        --output tsv
+    $url = $url.Trim()
 
     git archive --format=zip --output=$packagePath HEAD app static requirements.txt pyproject.toml
     if ($LASTEXITCODE -ne 0) {
@@ -81,18 +125,40 @@ try {
         --type zip `
         --clean true `
         --output none
-    if ($LASTEXITCODE -ne 0) {
-        throw "The Azure application deployment failed."
+    $deployExitCode = $LASTEXITCODE
+    $deploymentReady = $false
+    for ($attempt = 1; $attempt -le 20; $attempt += 1) {
+        try {
+            $config = Invoke-RestMethod `
+                -Uri "https://$url/api/config" `
+                -Method Get `
+                -TimeoutSec 15
+            if ([int]$config.cost_limit_usd -eq $BudgetAmount) {
+                $deploymentReady = $true
+                break
+            }
+        }
+        catch {}
+        if ($attempt -lt 20) {
+            Start-Sleep -Seconds 15
+        }
+    }
+    if (-not $deploymentReady) {
+        throw "The Azure application deployment failed (exit $deployExitCode)."
     }
 
-    $url = az webapp show `
+    python -m scripts.check_cost_limit `
         --resource-group $ResourceGroup `
-        --name $appName `
-        --query "defaultHostName" `
-        --output tsv
-    Write-Host "Deployed: https://$($url.Trim())"
+        --web-app-name $appName `
+        --threshold-usd $BudgetAmount `
+        --allow-unavailable
+    if ($LASTEXITCODE -ne 0) {
+        throw "The post-deployment cost check failed."
+    }
+
+    Write-Host "Deployed: https://$url"
     Write-Host "Register this exact Microsoft redirect URI:"
-    Write-Host "https://$($url.Trim())/api/auth/microsoft/callback"
+    Write-Host "https://$url/api/auth/microsoft/callback"
 }
 finally {
     Remove-Item -LiteralPath $parametersPath -Force -ErrorAction SilentlyContinue

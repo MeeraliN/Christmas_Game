@@ -38,6 +38,10 @@ class AuthenticationError(Exception):
     pass
 
 
+class UsageLimitError(Exception):
+    pass
+
+
 def utc_now() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="milliseconds").replace(
         "+00:00",
@@ -87,7 +91,21 @@ class Repository:
             ).fetchone()
             return dict(row) if row else None
 
-    def create_or_get_user(self, subject: str, display_name: str) -> dict[str, Any]:
+    def get_user_by_subject(self, subject: str) -> dict[str, Any] | None:
+        with self.database.connection() as connection:
+            row = connection.execute(
+                "SELECT * FROM users WHERE microsoft_subject = ?",
+                (subject,),
+            ).fetchone()
+            return dict(row) if row else None
+
+    def create_or_get_user(
+        self,
+        subject: str,
+        display_name: str,
+        *,
+        allow_new: bool = True,
+    ) -> dict[str, Any]:
         now = utc_now()
         with self.database.connection(immediate=True) as connection:
             existing = connection.execute(
@@ -96,6 +114,8 @@ class Repository:
             ).fetchone()
             if existing:
                 return dict(existing)
+            if not allow_new:
+                raise UsageLimitError("Limit reached")
 
             base = suggested_username(display_name)
             candidate = base
@@ -125,7 +145,12 @@ class Repository:
                 raise RuntimeError("The user record was not created.")
             return dict(row)
 
-    def dev_user(self, username: str) -> dict[str, Any]:
+    def dev_user(
+        self,
+        username: str,
+        *,
+        allow_new: bool = True,
+    ) -> dict[str, Any]:
         normalized = valid_username(username)
         with self.database.connection(immediate=True) as connection:
             subject = f"dev:{normalized.casefold()}"
@@ -135,6 +160,8 @@ class Repository:
             ).fetchone()
             if existing:
                 return dict(existing)
+            if not allow_new:
+                raise UsageLimitError("Limit reached")
 
             if connection.execute(
                 "SELECT 1 FROM users WHERE username = ? COLLATE NOCASE",
@@ -282,7 +309,12 @@ class Repository:
                 (utc_now(), message[:500], object_name),
             )
 
-    def start_run(self, user_id: str) -> dict[str, Any]:
+    def start_run(
+        self,
+        user_id: str,
+        *,
+        allow_new: bool = True,
+    ) -> dict[str, Any]:
         deck = balanced_deck(random.SystemRandom())
         current_round = create_round(1, deck[0])
         now = utc_now()
@@ -294,6 +326,8 @@ class Repository:
             ).fetchone()
             if user is None:
                 raise NotFoundError("Account not found.")
+            if not allow_new:
+                raise UsageLimitError("Limit reached")
             connection.execute(
                 """
                 UPDATE game_runs

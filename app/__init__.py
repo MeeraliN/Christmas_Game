@@ -1,1 +1,1 @@
-"""Christmas × Microsoft camera game."""
+"""Christmas Game camera game."""

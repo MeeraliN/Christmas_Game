@@ -37,6 +37,8 @@ class SessionResponse(BaseModel):
     user: CurrentUser | None = None
     csrf_token: str | None = None
     dev_auth_enabled: bool
+    limit_reached: bool
+    limit_message: str
 
 
 class LiftResponse(BaseModel):

@@ -15,8 +15,13 @@ on:
       name_prefix:
         description: Lowercase 3-18 character resource prefix
         required: true
-        default: xmasmicrosoft
+        default: christmasgame
         type: string
+      cost_limit_usd:
+        description: Monthly cost gate (US$1 through US$50)
+        required: true
+        default: 50
+        type: number
 
 permissions:
   contents: read
@@ -39,8 +44,9 @@ jobs:
           AZURE_RESOURCE_GROUP: ${{ inputs.resource_group }}
           AZURE_LOCATION: ${{ inputs.location }}
           AZURE_APP_NAME_PREFIX: ${{ inputs.name_prefix }}
+          COST_LIMIT_USD: ${{ inputs.cost_limit_usd }}
           BUDGET_CONTACT_EMAIL: ${{ secrets.BUDGET_CONTACT_EMAIL }}
           MICROSOFT_CLIENT_ID: ${{ secrets.MICROSOFT_CLIENT_ID }}
           MICROSOFT_CLIENT_SECRET: ${{ secrets.MICROSOFT_CLIENT_SECRET }}
           SESSION_SECRET: ${{ secrets.SESSION_SECRET }}
-        run: ./scripts/deploy-azure.ps1
+        run: ./scripts/deploy-azure.ps1 -BudgetAmount ([int]$env:COST_LIMIT_USD)

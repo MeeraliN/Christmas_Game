@@ -28,6 +28,10 @@ class Settings:
     dev_auth_enabled: bool = True
     max_avatar_bytes: int = 2 * 1024 * 1024
     min_jump_interval_ms: int = 550
+    cost_limit_usd: int = 50
+    cost_limit_reached: bool = False
+    cost_limit_state_month: str = ""
+    cost_limit_manual_override: bool = False
 
     @classmethod
     def from_environment(cls) -> "Settings":
@@ -61,6 +65,12 @@ class Settings:
             dev_auth_enabled=dev_auth_enabled,
             max_avatar_bytes=int(os.getenv("MAX_AVATAR_BYTES", str(2 * 1024 * 1024))),
             min_jump_interval_ms=int(os.getenv("MIN_JUMP_INTERVAL_MS", "550")),
+            cost_limit_usd=int(os.getenv("COST_LIMIT_USD", "50")),
+            cost_limit_reached=_as_bool(os.getenv("COST_LIMIT_REACHED")),
+            cost_limit_state_month=os.getenv("COST_LIMIT_STATE_MONTH", ""),
+            cost_limit_manual_override=_as_bool(
+                os.getenv("COST_LIMIT_MANUAL_OVERRIDE")
+            ),
         )
         settings.validate()
         return settings
@@ -79,7 +89,13 @@ class Settings:
             f"{self.app_base_url}/api/auth/microsoft/callback"
         )
 
+    @property
+    def usage_limit_reached(self) -> bool:
+        return self.cost_limit_reached and not self.cost_limit_manual_override
+
     def validate(self) -> None:
+        if not 0 < self.cost_limit_usd <= 50:
+            raise RuntimeError("COST_LIMIT_USD must be between 1 and 50.")
         if self.production and not self.session_secret:
             raise RuntimeError("SESSION_SECRET is required in production.")
         if self.production and self.dev_auth_enabled:
