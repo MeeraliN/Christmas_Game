@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "auditedAt": "2026-12-24",
+  "siteUse": "Identification of one of seven named gameplay categories only",
+  "entries": [
+    {
+      "key": "office",
+      "product": "Office / Microsoft 365",
+      "localFile": "static/assets/symbols/office.svg",
+      "status": "blocked-by-terms",
+      "sourceUrl": "https://learn.microsoft.com/en-us/microsoft-365/cloud-storage-partner-program/online/branding",
+      "candidateAssetUrl": "https://res-1.cdn.office.net/files/fabric-cdn-prod_20230815.002/assets/brand-icons/product/svg/office_48x1.svg",
+      "candidateFormat": "SVG 48x48",
+      "termsUrl": "https://www.microsoft.com/en-us/legal/intellectualproperty/trademarks",
+      "blocker": "The Office icon is limited to functional app/opening, multi-app, or diagram uses; Microsoft product icons otherwise require an express license. The requested decorative gameplay use is not granted."
+    },
+    {
+      "key": "azure",
+      "product": "Microsoft Azure",
+      "localFile": "static/assets/symbols/azure.svg",
+      "status": "blocked-by-terms",
+      "sourceUrl": "https://learn.microsoft.com/en-us/azure/architecture/icons/",
+      "candidateAssetUrl": "https://cdn-dynmedia-1.microsoft.com/is/image/microsoftcorp/Azure_17x17?fmt=png-alpha",
+      "candidateFormat": "PNG 400x400 RGBA",
+      "termsUrl": "https://learn.microsoft.com/en-us/azure/architecture/icons/#icon-terms",
+      "blocker": "Microsoft permits the architecture icon only in architectural diagrams, training materials, or documentation. The requested gameplay-card use requires explicit permission."
+    },
+    {
+      "key": "github",
+      "product": "GitHub",
+      "localFile": "static/assets/symbols/github.svg",
+      "status": "blocked-by-terms",
+      "sourceUrl": "https://brand.github.com/foundations/logo",
+      "candidateAssetUrl": "https://brand.github.com/GitHub_Logos.zip",
+      "candidateFormat": "ZIP: GitHub Logos/SVG/GitHub_Invertocat_Black.svg",
+      "termsUrl": "https://brand.github.com/foundations/logo",
+      "blocker": "GitHub permits only listed linking, integration, and editorial contexts and states that trademark or artwork use otherwise requires express written permission."
+    },
+    {
+      "key": "linkedin",
+      "product": "LinkedIn",
+      "localFile": "static/assets/symbols/linkedin.svg",
+      "status": "blocked-by-terms",
+      "sourceUrl": "https://brand.linkedin.com/in-logo",
+      "candidateAssetUrl": "https://content.linkedin.com/content/dam/me/business/en-us/amp/xbu/linkedin-revised-brand-guidelines/logos/in-logo.zip",
+      "candidateFormat": "ZIP: in-logo/LI-In-Bug.png",
+      "termsUrl": "https://brand.linkedin.com/in-logo",
+      "blocker": "Published acceptable uses are profile/company links, business cards, email signatures, social icon lineups, invitations, and approved API share/follow widgets. Decorative game-category use is not granted."
+    },
+    {
+      "key": "clipchamp",
+      "product": "Microsoft Clipchamp",
+      "localFile": "static/assets/symbols/clipchamp.svg",
+      "status": "blocked-by-terms",
+      "sourceUrl": "https://apps.microsoft.com/detail/9p1j8s7ccwwt?hl=en-US&gl=US",
+      "candidateAssetUrl": "https://store-images.s-microsoft.com/image/apps.5708.14506576373691712.38ff9222-3a7a-460d-8e7a-1bd12852f54b.2c42ca23-04f2-4215-9a2c-5189c1aa9686",
+      "candidateFormat": "PNG 301x301 RGBA",
+      "termsUrl": "https://www.microsoft.com/en-us/legal/intellectualproperty/trademarks",
+      "blocker": "The Store image is a product-listing asset, not a brand-license grant. Microsoft states that logos, app icons, and product icons require an express license unless a published guideline grants the use."
+    },
+    {
+      "key": "xbox",
+      "product": "Xbox",
+      "localFile": "static/assets/symbols/xbox.svg",
+      "status": "blocked-by-terms",
+      "sourceUrl": "https://docs.xbox.com/publishing/game-publishing/resources/managed-support/how-to-access-branding-and-marketing-assets",
+      "candidateAssetUrl": "https://cms-assets.xboxservices.com/assets/34/2a/342ab54f-f3c6-4e0f-b0f3-91f81a20b15b.png?n=apple-touch-icon.png",
+      "candidateFormat": "PNG 180x180 RGBA",
+      "termsUrl": "https://www.xbox.com/en-US/legal/fansiteguidelines",
+      "blocker": "Official Xbox brand packs require Partner Center access, and the published fansite terms prohibit Xbox logos in connection with unofficial products or services. Public-page availability is not permission."
+    },
+    {
+      "key": "copilot",
+      "product": "Microsoft Copilot",
+      "localFile": "static/assets/symbols/copilot.svg",
+      "status": "blocked-by-terms",
+      "sourceUrl": "https://www.microsoft.com/en-us/microsoft-365",
+      "candidateAssetUrl": "https://cdn-dynmedia-1.microsoft.com/is/image/microsoftcorp/Copilot-icon-filled-gradient-rgb-1?fmt=png-alpha",
+      "candidateFormat": "PNG 400x400 RGBA",
+      "termsUrl": "https://www.microsoft.com/en-us/legal/intellectualproperty/trademarks",
+      "blocker": "Microsoft's published trademark terms require an express license for Microsoft logos, app icons, product icons, and designs. The product-page image does not grant that license."
+    }
+  ]
+}

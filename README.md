@@ -85,8 +85,12 @@ MediaPipe CDN/model hosts; no frame or landmark is sent to this server.
 The seven gift cards use original artwork rather than bundled third-party logo
 files. Office, Azure, GitHub, LinkedIn, Clipchamp, Xbox, and Copilot are names
 of independent products; this project is not endorsed by their owners.
-First-party branding references and redistribution notices are listed in
-[NOTICE.md](NOTICE.md).
+The reviewed first-party marks are all blocked for this decorative gameplay
+use by published brand terms, so the original cards remain in place rather than
+silently substituting or hotlinking unlicensed marks. Exact sources, candidate
+downloads, and blockers are listed in [NOTICE.md](NOTICE.md) and the tested
+[`symbol manifest`](static/assets/symbols/manifest.json). The official-logo
+request requires written permission from the relevant trademark owners.
 
 LinkedIn, Facebook, Instagram, and YouTube do not provide a direct universal
 “attach this file” browser API. The UI therefore downloads the PNG and opens the

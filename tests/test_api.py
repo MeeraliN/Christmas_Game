@@ -39,6 +39,7 @@ def test_public_landing_and_assets_are_available(client: TestClient) -> None:
         "/assets/logo.svg",
         "/assets/santa.svg",
         "/assets/social-preview.png",
+        "/assets/symbols/manifest.json",
         "/assets/symbols/office.svg",
         "/assets/symbols/azure.svg",
         "/assets/symbols/github.svg",
