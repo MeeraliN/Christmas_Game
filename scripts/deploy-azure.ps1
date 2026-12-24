@@ -3,7 +3,8 @@ param(
     [string]$Location = $env:AZURE_LOCATION,
     [string]$NamePrefix = $env:AZURE_APP_NAME_PREFIX,
     [string]$BudgetContactEmail = $env:BUDGET_CONTACT_EMAIL,
-    [int]$BudgetAmount = 50
+    [int]$CostLimitUsd = 50,
+    [int]$BudgetBillingCurrencyAmount = [int]$env:BUDGET_BILLING_CURRENCY_AMOUNT
 )
 
 $ErrorActionPreference = "Stop"
@@ -20,8 +21,8 @@ if (-not $MicrosoftClientId -or -not $MicrosoftClientSecret -or -not $SessionSec
 if ($SessionSecret.Length -lt 32) {
     throw "SESSION_SECRET must contain at least 32 random characters."
 }
-if ($BudgetAmount -lt 1 -or $BudgetAmount -gt 50) {
-    throw "BudgetAmount must be from US$1 through US$50."
+if ($CostLimitUsd -lt 1 -or $CostLimitUsd -gt 50) {
+    throw "CostLimitUsd must be from US$1 through US$50."
 }
 
 az account show --output none
@@ -31,6 +32,20 @@ if ($LASTEXITCODE -ne 0) {
 
 if ((az group exists --name $ResourceGroup).Trim() -ne "true") {
     az group create --name $ResourceGroup --location $Location --output none
+}
+
+if ($BudgetBillingCurrencyAmount -lt 1) {
+    $convertedAmount = python -m scripts.check_cost_limit `
+        --resource-group $ResourceGroup `
+        --threshold-usd $CostLimitUsd `
+        --budget-amount-only
+    if ($LASTEXITCODE -ne 0 -or -not $convertedAmount) {
+        throw (
+            "The billing-currency budget equivalent could not be verified. " +
+            "Set BUDGET_BILLING_CURRENCY_AMOUNT for a new subscription."
+        )
+    }
+    $BudgetBillingCurrencyAmount = [int]$convertedAmount
 }
 
 $existingAppName = az webapp list `
@@ -78,7 +93,8 @@ try {
             microsoftClientId    = @{ value = $MicrosoftClientId }
             microsoftClientSecret = @{ value = $MicrosoftClientSecret }
             sessionSecret        = @{ value = $SessionSecret }
-            budgetAmount         = @{ value = $BudgetAmount }
+            costLimitUsd         = @{ value = $CostLimitUsd }
+            budgetBillingCurrencyAmount = @{ value = $BudgetBillingCurrencyAmount }
             budgetContactEmail   = @{ value = $BudgetContactEmail }
             costLimitReached     = @{ value = $costLimitReached }
             costLimitStateMonth  = @{ value = $costLimitStateMonth }
@@ -127,19 +143,19 @@ try {
         --output none
     $deployExitCode = $LASTEXITCODE
     $deploymentReady = $false
-    for ($attempt = 1; $attempt -le 20; $attempt += 1) {
+    for ($attempt = 1; $attempt -le 60; $attempt += 1) {
         try {
             $config = Invoke-RestMethod `
                 -Uri "https://$url/api/config" `
                 -Method Get `
                 -TimeoutSec 15
-            if ([int]$config.cost_limit_usd -eq $BudgetAmount) {
+            if ([int]$config.cost_limit_usd -eq $CostLimitUsd) {
                 $deploymentReady = $true
                 break
             }
         }
         catch {}
-        if ($attempt -lt 20) {
+        if ($attempt -lt 60) {
             Start-Sleep -Seconds 15
         }
     }
@@ -150,7 +166,7 @@ try {
     python -m scripts.check_cost_limit `
         --resource-group $ResourceGroup `
         --web-app-name $appName `
-        --threshold-usd $BudgetAmount `
+        --threshold-usd $CostLimitUsd `
         --allow-unavailable
     if ($LASTEXITCODE -ne 0) {
         throw "The post-deployment cost check failed."

@@ -202,7 +202,7 @@ $env:MICROSOFT_CLIENT_SECRET = "your-client-secret"
 $env:SESSION_SECRET = (python -c "import secrets; print(secrets.token_urlsafe(48))")
 
 git commit  # the script intentionally packages committed HEAD only
-.\scripts\deploy-azure.ps1 -BudgetAmount ([int]$env:COST_LIMIT_USD)
+.\scripts\deploy-azure.ps1 -CostLimitUsd ([int]$env:COST_LIMIT_USD)
 ```
 
 The script prints the resulting HTTPS URL and exact callback URI, but never the
@@ -224,7 +224,10 @@ group. This permits Bicep and cost queries without a broad subscription role.
 
 Then run **Deploy to Azure** manually with its `cost_limit_usd` input (maximum
 50). The deployment and scheduled cost workflows never place these values in
-the repository.
+the repository. Azure budgets use the subscription billing currency; the
+deployment converts the US$50 input with the current ECB reference rate and
+rounds down conservatively. For a first-ever resource group that has no budget
+metadata yet, set `BUDGET_BILLING_CURRENCY_AMOUNT` to that verified equivalent.
 
 ## Data, privacy, and security
 

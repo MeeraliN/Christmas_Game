@@ -49,4 +49,4 @@ jobs:
           MICROSOFT_CLIENT_ID: ${{ secrets.MICROSOFT_CLIENT_ID }}
           MICROSOFT_CLIENT_SECRET: ${{ secrets.MICROSOFT_CLIENT_SECRET }}
           SESSION_SECRET: ${{ secrets.SESSION_SECRET }}
-        run: ./scripts/deploy-azure.ps1 -BudgetAmount ([int]$env:COST_LIMIT_USD)
+        run: ./scripts/deploy-azure.ps1 -CostLimitUsd ([int]$env:COST_LIMIT_USD)

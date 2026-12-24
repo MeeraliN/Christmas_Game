@@ -4,8 +4,10 @@
 
 The deployment is limited to one fixed B1 App Service and one low-usage LRS
 Storage account. Bicep and the deployment workflow reject a configured limit
-above US$50. The normal B1 operating cost is around US$13 per month, but tax,
-region, transfer, and use can change the bill.
+above US$50. Azure budgets use the subscription billing currency, so deployment
+queries the existing budget currency and converts US$50 with the ECB daily
+reference rate, rounding down. The normal B1 operating cost is around US$13
+per month, but tax, region, transfer, and use can change the bill.
 
 `.github/workflows/cost-limit.yml` runs every six hours and on demand. It uses
 the existing GitHub OIDC identity to query current-month `ActualCost` for the

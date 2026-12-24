@@ -5,7 +5,12 @@ from decimal import Decimal
 import pytest
 
 from app.config import Settings
-from app.cost_limit import evaluate_cost_gate, extract_actual_cost_usd
+from app.cost_limit import (
+    convert_costs_to_usd,
+    evaluate_cost_gate,
+    extract_actual_cost_by_currency,
+    threshold_in_billing_currency,
+)
 
 
 def test_cost_gate_allows_below_limit_and_reaches_at_fifty() -> None:
@@ -45,7 +50,7 @@ def test_same_month_stays_gated_at_or_above_limit() -> None:
     assert decision.cleared_new_month is False
 
 
-def test_cost_query_requires_usd_and_sums_actual_rows() -> None:
+def test_cost_query_groups_actual_rows_by_billing_currency() -> None:
     result = {
         "properties": {
             "columns": [
@@ -59,10 +64,23 @@ def test_cost_query_requires_usd_and_sums_actual_rows() -> None:
         }
     }
 
-    assert extract_actual_cost_usd(result) == Decimal("15.75")
-    result["properties"]["rows"][0][1] = "EUR"
-    with pytest.raises(ValueError, match="USD"):
-        extract_actual_cost_usd(result)
+    assert extract_actual_cost_by_currency(result) == {"USD": Decimal("15.75")}
+
+
+def test_reference_rates_convert_inr_cost_and_budget_threshold() -> None:
+    rates = {
+        "EUR": Decimal("1"),
+        "USD": Decimal("1.0678"),
+        "INR": Decimal("99.1450"),
+    }
+
+    assert convert_costs_to_usd(
+        {"INR": Decimal("99.1450")},
+        rates,
+    ) == Decimal("1.0678")
+    assert threshold_in_billing_currency(50, "INR", rates) == 4642
+    with pytest.raises(ValueError, match="reference rate"):
+        convert_costs_to_usd({"JPY": Decimal("1")}, rates)
 
 
 def test_cost_threshold_cannot_exceed_fifty() -> None:
