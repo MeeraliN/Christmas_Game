@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 300" role="img" aria-labelledby="title">
+  <title id="title">Original cartoon Santa</title>
+  <defs>
+    <linearGradient id="coat" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#f45561"/>
+      <stop offset="1" stop-color="#b91f3b"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="110" cy="282" rx="73" ry="13" fill="#153454" opacity=".18"/>
+  <path d="M56 244c7-45 20-72 54-72s47 27 54 72z" fill="url(#coat)" stroke="#fff" stroke-width="8"/>
+  <path d="M84 171h52v80H84z" fill="#f8fbff"/>
+  <rect x="85" y="206" width="50" height="17" rx="8" fill="#272642"/>
+  <rect x="102" y="201" width="16" height="27" rx="4" fill="#ffd166"/>
+  <path d="M54 246l-10 37h52v-37zM114 246v37h62l-12-37z" fill="#2a2942"/>
+  <path d="M57 82h106v77c0 37-24 58-53 58s-53-21-53-58z" fill="#ffc99c"/>
+  <path d="M57 113c14-25 92-25 106 0-3-39-18-64-51-64-38 0-52 24-55 64z" fill="#e33850"/>
+  <path d="M45 101c5-31 24-49 58-49 34 0 63 20 72 49-42-12-86-12-130 0z" fill="#f9fbff"/>
+  <path d="M92 36c13-25 41-25 53 1-3 17-17 28-33 27z" fill="#ef3c55"/>
+  <circle cx="143" cy="32" r="17" fill="#fff"/>
+  <circle cx="84" cy="124" r="7" fill="#17233a"/>
+  <circle cx="136" cy="124" r="7" fill="#17233a"/>
+  <circle cx="87" cy="121" r="2.5" fill="#fff"/>
+  <circle cx="139" cy="121" r="2.5" fill="#fff"/>
+  <path d="M91 153c8 9 30 9 38 0" fill="none" stroke="#b94a50" stroke-width="5" stroke-linecap="round"/>
+  <path d="M60 134c-6 15-1 47 18 55 8 23 22 35 33 35 13 0 28-13 34-35 19-8 25-40 18-55-11 12-18 13-26 9-15-8-37-8-52 0-8 4-14 3-25-9z" fill="#fff"/>
+  <path d="M70 149c17 1 26 5 40 5s23-4 40-5" fill="none" stroke="#e9f0f5" stroke-width="7" stroke-linecap="round"/>
+  <path d="M46 197c-8 5-17 22-18 39 6 9 19 8 28 2l15-34z" fill="#f4b98d"/>
+  <path d="M174 197c8 5 17 22 18 39-6 9-19 8-28 2l-15-34z" fill="#f4b98d"/>
+</svg>

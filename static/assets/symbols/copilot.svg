@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-labelledby="t">
+  <title id="t">Copilot-inspired symbol</title>
+  <rect width="96" height="96" rx="24" fill="#fff" opacity=".96"/>
+  <path d="M13 37c9-18 23-25 35-25s26 7 35 25l-12 34c-7 9-16 14-23 14S32 80 25 71z" fill="#5b4bdb"/>
+  <path d="M13 38c13-8 27-8 35 2 8-10 22-10 35-2v15c-13 10-27 12-35 2-8 10-22 8-35-2z" fill="#70d7dd"/>
+  <path d="M22 43c9-4 19-3 24 4-5 8-14 11-24 6zM74 43c-9-4-19-3-24 4 5 8 14 11 24 6z" fill="#17233a"/>
+  <path d="M37 68c7 5 15 5 22 0" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+</svg>

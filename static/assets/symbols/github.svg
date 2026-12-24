@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-labelledby="t">
+  <title id="t">GitHub-inspired symbol</title>
+  <rect width="96" height="96" rx="24" fill="#fff" opacity=".96"/>
+  <path d="M18 45c0-18 13-31 30-31s30 13 30 31c0 13-8 24-20 28v-9c0-5-2-8-4-10 11-1 18-6 18-16 0-5-2-9-5-12 1-2 2-8-1-13 0 0-5-2-14 5a47 47 0 0 0-12 0c-9-7-14-5-14-5-3 5-2 11-1 13-3 3-5 7-5 12 0 10 7 15 18 16-2 2-4 5-4 10v9C26 69 18 58 18 45z" fill="#26243b"/>
+  <circle cx="38" cy="43" r="5" fill="#fff"/>
+  <circle cx="58" cy="43" r="5" fill="#fff"/>
+</svg>

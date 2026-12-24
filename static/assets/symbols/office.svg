@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-labelledby="t">
+  <title id="t">Office symbol</title>
+  <rect width="96" height="96" rx="24" fill="#fff" opacity=".96"/>
+  <rect x="18" y="19" width="27" height="27" rx="6" fill="#f25022"/>
+  <rect x="51" y="19" width="27" height="27" rx="6" fill="#7fba00"/>
+  <rect x="18" y="52" width="27" height="27" rx="6" fill="#00a4ef"/>
+  <rect x="51" y="52" width="27" height="27" rx="6" fill="#ffb900"/>
+</svg>
