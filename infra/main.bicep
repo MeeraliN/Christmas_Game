@@ -21,7 +21,9 @@ param microsoftTenantId string = 'common'
 param avatarContainer string = 'santa-avatars'
 @minValue(1)
 @maxValue(50)
-param budgetAmount int = 50
+param costLimitUsd int = 50
+@minValue(1)
+param budgetBillingCurrencyAmount int = 50
 param budgetContactEmail string = ''
 param budgetStartDate string = utcNow('yyyy-MM-01')
 param costLimitReached bool = false
@@ -134,7 +136,7 @@ resource app 'Microsoft.Web/sites@2023-12-01' = {
         }
         {
           name: 'COST_LIMIT_USD'
-          value: string(budgetAmount)
+          value: string(costLimitUsd)
         }
         {
           name: 'COST_LIMIT_REACHED'
@@ -211,7 +213,7 @@ resource budget 'Microsoft.Consumption/budgets@2023-11-01' = if (!empty(budgetCo
   name: 'christmas-game-monthly'
   properties: {
     category: 'Cost'
-    amount: budgetAmount
+    amount: budgetBillingCurrencyAmount
     timeGrain: 'Monthly'
     timePeriod: {
       startDate: '${budgetStartDate}T00:00:00Z'

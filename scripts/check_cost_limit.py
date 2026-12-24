@@ -8,8 +8,16 @@ import shutil
 import subprocess
 import sys
 import time
+from urllib.error import URLError
+from urllib.request import Request, urlopen
+from xml.etree import ElementTree
 
-from app.cost_limit import evaluate_cost_gate, extract_actual_cost_usd
+from app.cost_limit import (
+    convert_costs_to_usd,
+    evaluate_cost_gate,
+    extract_actual_cost_by_currency,
+    threshold_in_billing_currency,
+)
 
 
 class CostDataUnavailable(Exception):
@@ -59,7 +67,7 @@ def resolve_subscription_id(explicit: str | None) -> str:
 def query_actual_cost(
     subscription_id: str,
     resource_group: str,
-) -> Decimal:
+) -> dict[str, Decimal]:
     body = {
         "type": "ActualCost",
         "timeframe": "MonthToDate",
@@ -108,9 +116,120 @@ def query_actual_cost(
     except json.JSONDecodeError as exc:
         raise CostDataUnavailable("Cost query returned invalid JSON.") from exc
     try:
-        return extract_actual_cost_usd(result)
+        return extract_actual_cost_by_currency(result)
     except (KeyError, IndexError, ValueError, ArithmeticError) as exc:
         raise CostDataUnavailable(f"Cost query could not be evaluated: {exc}") from exc
+
+
+def query_budget_spend(
+    subscription_id: str,
+    resource_group: str,
+    budget_name: str,
+) -> dict[str, Decimal]:
+    scope = (
+        f"/subscriptions/{subscription_id}"
+        f"/resourceGroups/{resource_group}"
+    )
+    response = run_az(
+        [
+            "rest",
+            "--method",
+            "get",
+            "--uri",
+            (
+                "https://management.azure.com"
+                f"{scope}/providers/Microsoft.Consumption/budgets/{budget_name}"
+                "?api-version=2023-11-01"
+            ),
+            "-o",
+            "json",
+        ],
+        retries=2,
+    )
+    try:
+        result = json.loads(response)
+        current = result["properties"]["currentSpend"]
+        currency = str(current["unit"]).upper()
+        amount = Decimal(str(current["amount"]))
+    except (json.JSONDecodeError, KeyError, TypeError, ValueError) as exc:
+        raise CostDataUnavailable(
+            "Azure budget current spend could not be evaluated."
+        ) from exc
+    if not currency or amount < 0:
+        raise CostDataUnavailable("Azure budget returned invalid spend data.")
+    return {currency: amount}
+
+
+def fetch_eur_reference_rates() -> tuple[dict[str, Decimal], str]:
+    feed_url = "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml"
+    request = Request(
+        feed_url,
+        headers={"User-Agent": "Christmas-Game-Cost-Monitor/1.0"},
+    )
+    try:
+        with urlopen(request, timeout=20) as response:
+            xml_content = response.read()
+    except (OSError, URLError):
+        curl = shutil.which("curl") or shutil.which("curl.exe")
+        if not curl:
+            raise CostDataUnavailable(
+                "The public ECB reference-rate feed is unavailable."
+            ) from None
+        completed = subprocess.run(
+            [curl, "-fsSL", feed_url],
+            capture_output=True,
+            check=False,
+        )
+        if completed.returncode != 0:
+            raise CostDataUnavailable(
+                "The public ECB reference-rate feed is unavailable."
+            ) from None
+        xml_content = completed.stdout
+    try:
+        root = ElementTree.fromstring(xml_content)
+    except ElementTree.ParseError as exc:
+        raise CostDataUnavailable(
+            "The public ECB reference-rate feed is invalid."
+        ) from exc
+
+    rates = {"EUR": Decimal("1")}
+    rate_date = ""
+    for element in root.iter():
+        if "time" in element.attrib:
+            rate_date = element.attrib["time"]
+        currency = element.attrib.get("currency")
+        rate = element.attrib.get("rate")
+        if currency and rate:
+            try:
+                rates[currency.upper()] = Decimal(rate)
+            except ArithmeticError as exc:
+                raise CostDataUnavailable(
+                    "The ECB reference-rate feed is invalid."
+                ) from exc
+    if "USD" not in rates or not rate_date:
+        raise CostDataUnavailable("The ECB feed did not include USD or a date.")
+    return rates, rate_date
+
+
+def resolve_costs(
+    subscription_id: str,
+    resource_group: str,
+    budget_name: str,
+) -> tuple[dict[str, Decimal], str]:
+    try:
+        return (
+            query_actual_cost(subscription_id, resource_group),
+            "actual-cost",
+        )
+    except CostDataUnavailable:
+        return (
+            query_budget_spend(
+                subscription_id,
+                resource_group,
+                budget_name,
+            ),
+            "budget-current-spend",
+        )
 
 
 def app_setting(
@@ -173,10 +292,13 @@ def sync_gate(arguments: argparse.Namespace) -> int:
             arguments.resource_group,
             arguments.web_app_name,
         )
-        actual_cost = query_actual_cost(
+        costs_by_currency, cost_source = resolve_costs(
             subscription_id,
             arguments.resource_group,
+            arguments.budget_name,
         )
+        rates, rate_date = fetch_eur_reference_rates()
+        actual_cost = convert_costs_to_usd(costs_by_currency, rates)
         current_month = datetime.now(timezone.utc).strftime("%Y-%m")
         previous_reached = (
             app_setting(
@@ -235,6 +357,9 @@ def sync_gate(arguments: argparse.Namespace) -> int:
             json.dumps(
                 {
                     "cost_usd": str(actual_cost),
+                    "cost_source": cost_source,
+                    "reference_rate_date": rate_date,
+                    "billing_currencies": sorted(costs_by_currency),
                     "threshold_usd": desired_threshold,
                     "month": current_month,
                     "limit_reached": decision.limit_reached,
@@ -261,6 +386,40 @@ def sync_gate(arguments: argparse.Namespace) -> int:
         return 1
 
 
+def print_budget_amount(arguments: argparse.Namespace) -> int:
+    threshold = Decimal(str(arguments.threshold_usd))
+    if threshold <= 0 or threshold > 50:
+        print("The cost threshold must be from 1 to US$50.", file=sys.stderr)
+        return 1
+    try:
+        subscription_id = resolve_subscription_id(arguments.subscription_id)
+        spend = query_budget_spend(
+            subscription_id,
+            arguments.resource_group,
+            arguments.budget_name,
+        )
+        rates, _ = fetch_eur_reference_rates()
+        if len(spend) != 1:
+            raise CostDataUnavailable(
+                "The Azure budget must report one billing currency."
+            )
+        billing_currency = next(iter(spend))
+        amount = threshold_in_billing_currency(
+            threshold,
+            billing_currency,
+            rates,
+        )
+        if amount < 1:
+            raise CostDataUnavailable(
+                "The converted budget amount is below one currency unit."
+            )
+        print(amount)
+        return 0
+    except CostDataUnavailable as exc:
+        print(str(exc), file=sys.stderr)
+        return 1
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description="Synchronize the App Service cost limit from Azure costs."
@@ -268,13 +427,21 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--resource-group", required=True)
     parser.add_argument("--web-app-name")
     parser.add_argument("--subscription-id")
+    parser.add_argument(
+        "--budget-name",
+        default="christmas-game-monthly",
+    )
     parser.add_argument("--threshold-usd", type=Decimal, default=Decimal("50"))
     parser.add_argument("--allow-unavailable", action="store_true")
+    parser.add_argument("--budget-amount-only", action="store_true")
     return parser
 
 
 def main() -> int:
-    return sync_gate(build_parser().parse_args())
+    arguments = build_parser().parse_args()
+    if arguments.budget_amount_only:
+        return print_budget_amount(arguments)
+    return sync_gate(arguments)
 
 
 if __name__ == "__main__":
