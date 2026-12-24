@@ -52,7 +52,7 @@ try {
     az deployment group create `
         --resource-group $ResourceGroup `
         --name christmas-game `
-        --template-file "infra\main.bicep" `
+        --template-file (Join-Path "infra" "main.bicep") `
         --parameters "@$parametersPath" `
         --output none
     if ($LASTEXITCODE -ne 0) {
