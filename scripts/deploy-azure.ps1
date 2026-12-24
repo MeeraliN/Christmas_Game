@@ -1,7 +1,8 @@
 param(
     [string]$ResourceGroup = $env:AZURE_RESOURCE_GROUP,
     [string]$Location = $env:AZURE_LOCATION,
-    [string]$NamePrefix = $env:AZURE_APP_NAME_PREFIX,
+    [string]$AppName = $env:AZURE_APP_NAME,
+    [string]$AppServicePlanName = $env:AZURE_APP_SERVICE_PLAN_NAME,
     [string]$BudgetContactEmail = $env:BUDGET_CONTACT_EMAIL,
     [int]$CostLimitUsd = 50,
     [int]$BudgetBillingCurrencyAmount = [int]$env:BUDGET_BILLING_CURRENCY_AMOUNT
@@ -12,8 +13,8 @@ $MicrosoftClientId = $env:MICROSOFT_CLIENT_ID
 $MicrosoftClientSecret = $env:MICROSOFT_CLIENT_SECRET
 $SessionSecret = $env:SESSION_SECRET
 
-if (-not $ResourceGroup -or -not $Location -or -not $NamePrefix) {
-    throw "Set AZURE_RESOURCE_GROUP, AZURE_LOCATION, and AZURE_APP_NAME_PREFIX."
+if (-not $ResourceGroup -or -not $Location -or -not $AppName -or -not $AppServicePlanName) {
+    throw "Set AZURE_RESOURCE_GROUP, AZURE_LOCATION, AZURE_APP_NAME, and AZURE_APP_SERVICE_PLAN_NAME."
 }
 if (-not $MicrosoftClientId -or -not $MicrosoftClientSecret -or -not $SessionSecret) {
     throw "Set MICROSOFT_CLIENT_ID, MICROSOFT_CLIENT_SECRET, and SESSION_SECRET."
@@ -88,7 +89,8 @@ try {
         '$schema'      = 'https://schema.management.azure.com/schemas/2019-04-01/deploymentParameters.json#'
         contentVersion = '1.0.0.0'
         parameters     = @{
-            namePrefix           = @{ value = $NamePrefix }
+            appName              = @{ value = $AppName }
+            appServicePlanName   = @{ value = $AppServicePlanName }
             location             = @{ value = $Location }
             microsoftClientId    = @{ value = $MicrosoftClientId }
             microsoftClientSecret = @{ value = $MicrosoftClientSecret }

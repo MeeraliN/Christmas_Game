@@ -70,7 +70,7 @@ export class GameController {
     this.levelLabel.textContent = `Level ${round.level}`;
     this.giftName.textContent = SYMBOL_NAMES[round.gift] || round.gift;
     this.giftImage.src = `/assets/symbols/${round.gift}.svg`;
-    this.giftImage.alt = `${this.giftName.textContent} gift`;
+    this.giftImage.alt = `${this.giftName.textContent} gift card`;
     this.flyingGift.querySelector("img").src =
       `/assets/symbols/${round.gift}.svg`;
     this.flyingGift.classList.remove("is-flying");
@@ -137,7 +137,7 @@ export class GameController {
       const symbol = document.createElement("img");
       symbol.className = "held-symbol";
       symbol.src = `/assets/symbols/${lift.symbol}.svg`;
-      symbol.alt = SYMBOL_NAMES[lift.symbol] || lift.symbol;
+      symbol.alt = `${SYMBOL_NAMES[lift.symbol] || lift.symbol} gift card`;
       passenger.append(symbol);
     }
     return passenger;

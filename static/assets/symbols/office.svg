@@ -1,8 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-labelledby="t">
-  <title id="t">Office symbol</title>
-  <rect width="96" height="96" rx="24" fill="#fff" opacity=".96"/>
-  <rect x="18" y="19" width="27" height="27" rx="6" fill="#f25022"/>
-  <rect x="51" y="19" width="27" height="27" rx="6" fill="#7fba00"/>
-  <rect x="18" y="52" width="27" height="27" rx="6" fill="#00a4ef"/>
-  <rect x="51" y="52" width="27" height="27" rx="6" fill="#ffb900"/>
+  <title id="t">Original Office gift card</title>
+  <rect width="96" height="96" rx="24" fill="#fffaf0"/>
+  <path d="M25 16h35l15 15v49H21V16z" fill="#d95a38"/>
+  <path d="M60 16v17h15z" fill="#ffd29e"/>
+  <rect x="31" y="36" width="34" height="36" rx="8" fill="#fff"/>
+  <path d="M47 36h5v36h-5zM31 51h34v6H31z" fill="#2f806f"/>
+  <path d="M48 44c-14-13-25 4-7 7zM50 44c14-13 25 4 7 7z" fill="#f5c34f"/>
+  <circle cx="29" cy="85" r="3" fill="#2f806f" opacity=".65"/>
+  <circle cx="68" cy="85" r="3" fill="#2f806f" opacity=".65"/>
 </svg>

@@ -1,9 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-labelledby="t">
-  <title id="t">Clipchamp-inspired symbol</title>
-  <rect width="96" height="96" rx="24" fill="#fff" opacity=".96"/>
-  <path d="M15 30l20-13 11 17 12-17 23 14-11 40-22 9-33-16z" fill="#6d47d9"/>
-  <path d="M31 35l17 28 19-29-11 9-8 12-8-12z" fill="#fff"/>
-  <circle cx="24" cy="27" r="4" fill="#b99cff"/>
-  <circle cx="47" cy="27" r="4" fill="#b99cff"/>
-  <circle cx="70" cy="27" r="4" fill="#b99cff"/>
+  <title id="t">Original Clipchamp gift card</title>
+  <rect width="96" height="96" rx="24" fill="#fffaf2"/>
+  <rect x="17" y="31" width="62" height="47" rx="12" fill="#6d4bb4"/>
+  <path d="M17 31 13 19l62-6 4 12z" fill="#a989df"/>
+  <path d="m25 16 12 14M47 14l12 14M69 12l9 14" stroke="#fff" stroke-width="6"/>
+  <path d="m42 43 22 12-22 12z" fill="#fff"/>
+  <circle cx="26" cy="69" r="4" fill="#f2cb61"/>
+  <circle cx="70" cy="69" r="4" fill="#8de0cf"/>
 </svg>

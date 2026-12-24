@@ -1,7 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-labelledby="t">
-  <title id="t">Xbox-inspired symbol</title>
-  <rect width="96" height="96" rx="24" fill="#fff" opacity=".96"/>
-  <circle cx="48" cy="48" r="38" fill="#107c10"/>
-  <path d="M20 20c18 4 23 14 28 21 5-7 10-17 28-21 17 14 18 39 4 55-3-14-13-22-32-38C29 53 19 61 16 75 2 58 3 34 20 20z" fill="#fff"/>
-  <path d="M48 51L30 31 20 20c-1 14 7 27 28 42 20-14 29-28 28-42L66 31z" fill="#dcf7dc"/>
+  <title id="t">Original Xbox gift card</title>
+  <rect width="96" height="96" rx="24" fill="#f8fff8"/>
+  <path d="M27 27c9-7 33-7 42 0 9 8 14 27 11 42-2 10-11 13-18 5l-7-8H41l-7 8c-7 8-16 5-18-5-3-15 2-34 11-42z" fill="#318b4b"/>
+  <path d="M29 43h15M36 36v15" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="65" cy="40" r="5" fill="#f5cf62"/>
+  <circle cx="57" cy="49" r="5" fill="#ef6a78"/>
+  <path d="M43 59h10" stroke="#173f2b" stroke-width="4" stroke-linecap="round"/>
+  <path d="m47 19 4 7 8 2-8 3-4 8-3-8-8-3 8-2z" fill="#79d4af"/>
 </svg>

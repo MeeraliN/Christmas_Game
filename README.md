@@ -1,8 +1,9 @@
 # Christmas Game
 
 A bright, privacy-first browser camera game that lets a player guide Santa to
-the matching gift lift. Move, raise your hands, and jump to deliver one of
-seven Microsoft/GitHub-themed symbols. A matching delivery gives **5 points**.
+the matching gift lift. Move, raise your hands, and jump to match one of seven
+product-referencing cards drawn with original game artwork. A matching
+delivery gives **5 points**.
 
 The project is an open-source Python web app: **FastAPI**, SQLite, vanilla
 HTML/CSS/JavaScript, and browser-side MediaPipe. It uses no paid computer-vision
@@ -80,6 +81,12 @@ MediaPipe CDN/model hosts; no frame or landmark is sent to this server.
 | Profile | Username, Santa face, local run history, sign-out, full deletion |
 | Leaderboard | Authenticated top 10 plus the player's separate rank |
 | Share card | Authenticated SVG rendered to PNG with username, best score, rank, date, and logo |
+
+The seven gift cards use original artwork rather than bundled third-party logo
+files. Office, Azure, GitHub, LinkedIn, Clipchamp, Xbox, and Copilot are names
+of independent products; this project is not endorsed by their owners.
+First-party branding references and redistribution notices are listed in
+[NOTICE.md](NOTICE.md).
 
 LinkedIn, Facebook, Instagram, and YouTube do not provide a direct universal
 “attach this file” browser API. The UI therefore downloads the PNG and opens the
@@ -194,7 +201,8 @@ Nothing in the repository can create them.
 az login
 $env:AZURE_RESOURCE_GROUP = "christmas-game-rg"
 $env:AZURE_LOCATION = "centralindia"
-$env:AZURE_APP_NAME_PREFIX = "christmasgame"
+$env:AZURE_APP_NAME = "christmas-game"
+$env:AZURE_APP_SERVICE_PLAN_NAME = "christmasgame-p6eh433a-plan"
 $env:COST_LIMIT_USD = "50"
 $env:BUDGET_CONTACT_EMAIL = "your-budget-alert-address"
 $env:MICROSOFT_CLIENT_ID = "your-app-registration-id"

@@ -22,8 +22,10 @@ python -m uvicorn app.main:app --reload
 3. Keep browser tracking and accessibility controls in `static/js`.
 4. Add tests for every changed rule, API protection, or data lifecycle.
 5. Do not commit secrets, generated databases, camera frames, or uploaded photos.
-6. Use original artwork. Referenced Microsoft, GitHub, and other product names
-   belong to their respective owners and do not imply endorsement.
+6. Use original artwork. Do not replace the gift-card illustrations with
+   third-party logo files unless the required redistribution permission is
+   documented. Referenced Microsoft, GitHub, and other product names belong to
+   their respective owners and do not imply endorsement.
 
 Open a pull request with a short description, screenshots for visual changes,
 and the test command/output. For behavior changes, document the new rule in

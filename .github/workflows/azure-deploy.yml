@@ -12,10 +12,15 @@ on:
         required: true
         default: centralindia
         type: string
-      name_prefix:
-        description: Lowercase 3-18 character resource prefix
+      app_name:
+        description: Digit-free App Service name
         required: true
-        default: christmasgame
+        default: christmas-game
+        type: string
+      app_service_plan_name:
+        description: Existing B1 plan or planned internal plan name
+        required: true
+        default: christmasgame-p6eh433a-plan
         type: string
       cost_limit_usd:
         description: Monthly cost gate (US$1 through US$50)
@@ -43,7 +48,8 @@ jobs:
         env:
           AZURE_RESOURCE_GROUP: ${{ inputs.resource_group }}
           AZURE_LOCATION: ${{ inputs.location }}
-          AZURE_APP_NAME_PREFIX: ${{ inputs.name_prefix }}
+          AZURE_APP_NAME: ${{ inputs.app_name }}
+          AZURE_APP_SERVICE_PLAN_NAME: ${{ inputs.app_service_plan_name }}
           COST_LIMIT_USD: ${{ inputs.cost_limit_usd }}
           BUDGET_CONTACT_EMAIL: ${{ secrets.BUDGET_CONTACT_EMAIL }}
           MICROSOFT_CLIENT_ID: ${{ secrets.MICROSOFT_CLIENT_ID }}

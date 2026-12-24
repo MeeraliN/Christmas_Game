@@ -1,9 +1,12 @@
 targetScope = 'resourceGroup'
 
-@description('Short lowercase prefix for the web app and storage account.')
+@description('Globally unique App Service name without a numeric suffix.')
 @minLength(3)
-@maxLength(18)
-param namePrefix string = 'christmasgame'
+@maxLength(60)
+param appName string = 'christmas-game'
+
+@description('Existing or new plan name; the name may contain internal infrastructure-safe digits.')
+param appServicePlanName string = 'christmasgame-p6eh433a-plan'
 
 param location string = resourceGroup().location
 
@@ -30,9 +33,6 @@ param costLimitReached bool = false
 param costLimitStateMonth string = utcNow('yyyy-MM')
 param costLimitManualOverride bool = false
 
-var suffix = take(uniqueString(resourceGroup().id), 8)
-var appName = take(toLower('${namePrefix}-${suffix}'), 60)
-var planName = '${appName}-plan'
 var storageName = 'xmas${take(uniqueString(resourceGroup().id), 16)}'
 var storageAccountUrl = storage.properties.primaryEndpoints.blob
 var blobContributorRoleId = subscriptionResourceId(
@@ -41,7 +41,7 @@ var blobContributorRoleId = subscriptionResourceId(
 )
 
 resource plan 'Microsoft.Web/serverfarms@2023-12-01' = {
-  name: planName
+  name: appServicePlanName
   location: location
   kind: 'linux'
   sku: {

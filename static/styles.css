@@ -564,6 +564,14 @@ h1 span {
   transform: rotate(8deg);
 }
 
+.hero-gift,
+.gift-chip img,
+.held-symbol,
+.flying-gift img {
+  aspect-ratio: 1;
+  object-fit: contain;
+}
+
 .spark {
   position: absolute;
   z-index: 6;
@@ -687,6 +695,7 @@ h1 span {
   width: 44px;
   height: 44px;
   border-radius: 13px;
+  background: #fff;
 }
 
 .gift-chip b {
@@ -1043,6 +1052,7 @@ h1 span {
   border: 2px solid #fff;
   border-radius: 9px;
   box-shadow: 0 6px 13px rgba(0, 0, 0, .18);
+  background: #fff;
 }
 
 .santa-zone {

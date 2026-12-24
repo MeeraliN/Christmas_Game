@@ -649,10 +649,20 @@ function cycleHeroGift() {
     "xbox",
     "copilot",
   ];
+  const names = [
+    "Office",
+    "Azure",
+    "GitHub",
+    "LinkedIn",
+    "Clipchamp",
+    "Xbox",
+    "Copilot",
+  ];
   let index = 0;
   window.setInterval(() => {
     index = (index + 1) % symbols.length;
     byId("hero-gift").src = `/assets/symbols/${symbols[index]}.svg`;
+    byId("hero-gift").alt = `${names[index]} gift card`;
   }, 3200);
 }
 

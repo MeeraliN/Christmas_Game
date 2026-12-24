@@ -5,6 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#12325f">
     <meta name="description" content="Move, jump, match a gift, and share a little holiday joy in Christmas Game.">
+    <meta property="og:title" content="Christmas Game">
+    <meta property="og:description" content="Move, jump, match a gift, and share a little holiday joy.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://christmas-game.azurewebsites.net">
+    <meta property="og:image" content="https://christmas-game.azurewebsites.net/assets/social-preview.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Christmas Game">
+    <meta name="twitter:description" content="Move, jump, match a gift, and share a little holiday joy.">
+    <meta name="twitter:image" content="https://christmas-game.azurewebsites.net/assets/social-preview.png">
     <title>Christmas Game</title>
     <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
     <link rel="stylesheet" href="/static/styles.css">
@@ -54,7 +63,7 @@
 
             <div class="hero-actions" id="signed-out-actions">
               <button class="primary-button" id="microsoft-login-button" type="button">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 2h9v9H2z" fill="#f25022"/><path d="M13 2h9v9h-9z" fill="#7fba00"/><path d="M2 13h9v9H2z" fill="#00a4ef"/><path d="M13 13h9v9h-9z" fill="#ffb900"/></svg>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="currentColor"/><path d="M5 21c0-5 3-8 7-8s7 3 7 8z" fill="currentColor"/></svg>
                 Sign in with Microsoft
               </button>
               <p class="privacy-note">Camera frames stay on your device.</p>
@@ -85,7 +94,7 @@
               <span class="mini-person mini-person--smile">O</span>
             </div>
             <img class="hero-santa" src="/assets/santa.svg" alt="Cartoon Santa">
-            <img class="hero-gift" id="hero-gift" src="/assets/symbols/copilot.svg" alt="Festive gift symbol">
+            <img class="hero-gift" id="hero-gift" src="/assets/symbols/copilot.svg" alt="Copilot gift card">
             <span class="spark spark--one"></span>
             <span class="spark spark--two"></span>
             <span class="spark spark--three"></span>
@@ -117,7 +126,7 @@
           </div>
           <div class="gift-chip">
             <span>Santa has</span>
-            <img id="current-gift" src="/assets/symbols/office.svg" alt="Current gift">
+            <img id="current-gift" src="/assets/symbols/office.svg" alt="Office gift card">
             <b id="current-gift-name">Office</b>
           </div>
         </div>
@@ -204,6 +213,7 @@
         <li><b>Look at Santa's gift.</b><span>Teen trios hold Office, Clipchamp, or Xbox. Youngster trios hold Azure, GitHub, LinkedIn, or Copilot.</span></li>
         <li><b>Jump at a matching lift.</b><span>The smiling side pair holds the same symbol the center person wants. A match gives 5 points.</span></li>
         <li><b>Keep moving.</b><span>Level 1 has 2 lifts. At jump 11, Level 2 opens 3 lifts. Every 21-jump run contains each of the 7 gifts exactly 3 times.</span></li>
+        <li><b>Play with original art.</b><span>The seven game cards are original illustrations. Product names belong to their respective owners.</span></li>
       </ol>
       <p class="dialog-note">Camera tracking happens in your browser. Video is never uploaded or stored.</p>
     </dialog>
