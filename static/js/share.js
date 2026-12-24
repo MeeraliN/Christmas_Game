@@ -65,18 +65,18 @@ export class ScoreCardShare {
   caption() {
     const current = this.board?.current_user;
     if (!current || !this.profile?.user) {
-      return "I played Christmas × Microsoft!";
+      return "I played Christmas Game!";
     }
     return [
       `${this.profile.user.username} scored ${current.best_score} points`,
       `and reached leaderboard rank #${current.rank}`,
-      "in Christmas × Microsoft.",
+      "in Christmas Game.",
       window.location.origin,
     ].join(" ");
   }
 
   filename() {
-    return `christmas-microsoft-${this.board?.current_user?.best_score || "score"}.png`;
+    return `christmas-game-${this.board?.current_user?.best_score || "score"}.png`;
   }
 
   download() {
@@ -99,7 +99,7 @@ export class ScoreCardShare {
       type: "image/png",
     });
     const data = {
-      title: "Christmas × Microsoft score",
+      title: "Christmas Game score",
       text: this.caption(),
       files: [file],
     };

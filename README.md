@@ -1,4 +1,4 @@
-# Christmas × Microsoft
+# Christmas Game
 
 A bright, privacy-first browser camera game that lets a player guide Santa to
 the matching gift lift. Move, raise your hands, and jump to deliver one of
@@ -59,6 +59,9 @@ python -m pytest
   Azure, GitHub, LinkedIn, or Copilot.
 - The server owns the next gift, passenger set, round order, +5 score, replay
   protection, lifetime jump count, and 25-jump reminders.
+- A verified US$50 monthly cost limit blocks new accounts/sign-ins and new
+  runs while allowing an existing authenticated player to finish an active
+  run. The public site remains available with **“Limit reached”**.
 - On a match, the recipient's face changes to a big smile and big eyes. A
   mismatch leaves the face unchanged and adds no points.
 
@@ -106,6 +109,9 @@ Important modules:
   profile deletion, and stable leaderboard ranking.
 - `app/auth.py` — Microsoft authorization code + PKCE login and protected
   development login.
+- `app/cost_limit.py` — server limit state and verified USD cost calculation.
+- `scripts/check_cost_limit.py` — current-month Azure Cost Management query
+  and App Service gate synchronization.
 - `static/js/camera.js` — browser-only pose, hand, jump, and lane tracking.
 - `static/js/game.js` — elevator scene and matching/delivery animations.
 - `static/js/share.js` — PNG scorecard and honest platform handoffs.
@@ -128,6 +134,10 @@ Important modules:
    - `MICROSOFT_TENANT_ID=common` (or the desired tenant)
    - `SESSION_SECRET` (at least 32 random characters)
    - `DEV_AUTH_ENABLED=false`
+   - `COST_LIMIT_USD=50`
+   - `COST_LIMIT_REACHED` (managed by the scheduled cost monitor)
+   - `COST_LIMIT_STATE_MONTH` (managed by the scheduled cost monitor)
+   - `COST_LIMIT_MANUAL_OVERRIDE=false` (operator override only)
 
 The callback uses OAuth state and PKCE, exchanges a code, requests only the
 basic Graph profile, and does not persist the access token.
@@ -141,27 +151,39 @@ The included Bicep deploys the minimum intended production shape:
   identity role;
 - SQLite at `/home/data/game.db`;
 - HTTPS-only, Always On, a health endpoint, and production auth validation;
-- an optional monthly cost alert at a fixed budget.
+- a monthly US$50 cost alert and scheduled cost-gate synchronization.
 
 ### Explicit cost limit
 
-Before applying the template, set a spending expectation that is substantially
-below the requested US$100/month:
+The deployment has an application-enforced **US$50** monthly gate:
 
 | Planning item | Expected ceiling |
 | --- | ---: |
-| One B1 App Service in a low-cost region | US$20/month |
+| One fixed B1 App Service | about US$13/month, region-dependent |
 | Low-usage LRS Storage and transactions | US$1/month |
 | Computer-vision service, SQL, Redis, Functions, monitoring service | US$0 (not deployed) |
-| **Low-traffic operating plan** | **US$21/month or less** |
+| **Low-traffic operating plan** | **about US$14/month** |
 
-The IaC uses a **US$25 budget alert** by default, about 75% below US$100, and
-cannot create a second instance. Actual regional prices, tax, transfer, and
-currency can differ, so verify the selected region in the Azure Pricing
-Calculator before provisioning. Azure cost budgets notify; they do not stop
-charges. The deployed resource choices are the economic guardrail: delete the
-resource group to stop the deployment, or intentionally change the plan to F1
-if the 60-minute/day and no-Always-On free-tier limits are acceptable.
+The Bicep template and deployment input reject values above **US$50** and create
+only one B1 instance. The scheduled `Sync monthly cost limit` workflow runs
+every six hours through GitHub OIDC, reads current-month `ActualCost` from Azure
+Cost Management for the resource group, and updates `COST_LIMIT_REACHED`.
+At or above the threshold, the server blocks a new Microsoft/local account and
+every new game run. A previously authenticated user's active run can still
+finish. The App Service stays online so the public page shows **Limit reached**.
+
+At the start of a new month, the gate clears only after a successful USD cost
+query verifies the new month's resource-group cost is below US$50. A failed or
+rate-limited query never clears the existing gate. Deployment runs the same
+check immediately and preserves the prior gate if Cost Management is
+temporarily unavailable.
+
+**Billing caveat:** Azure Cost Management data is delayed and a budget alert or
+server gate is best-effort, not a mathematically instantaneous hard cap. The
+fixed B1 cost is the economical guardrail and leaves substantial headroom below
+US$50. The gate stops new usage as soon as authoritative cost data reports the
+threshold crossing, but budget alerts alone do not stop billing. See
+[OPERATIONS.md](OPERATIONS.md) for the monitor and emergency override.
 
 ### Provision and upload
 
@@ -172,14 +194,15 @@ Nothing in the repository can create them.
 az login
 $env:AZURE_RESOURCE_GROUP = "christmas-game-rg"
 $env:AZURE_LOCATION = "centralindia"
-$env:AZURE_APP_NAME_PREFIX = "xmasmicrosoft"
+$env:AZURE_APP_NAME_PREFIX = "christmasgame"
+$env:COST_LIMIT_USD = "50"
 $env:BUDGET_CONTACT_EMAIL = "your-budget-alert-address"
 $env:MICROSOFT_CLIENT_ID = "your-app-registration-id"
 $env:MICROSOFT_CLIENT_SECRET = "your-client-secret"
 $env:SESSION_SECRET = (python -c "import secrets; print(secrets.token_urlsafe(48))")
 
 git commit  # the script intentionally packages committed HEAD only
-.\scripts\deploy-azure.ps1
+.\scripts\deploy-azure.ps1 -BudgetAmount ([int]$env:COST_LIMIT_USD)
 ```
 
 The script prints the resulting HTTPS URL and exact callback URI, but never the
@@ -195,7 +218,12 @@ environment with:
 - `SESSION_SECRET`;
 - `BUDGET_CONTACT_EMAIL`.
 
-Then run **Deploy to Azure** manually. The workflow never places these values in
+The GitHub OIDC service principal needs `Contributor`, `User Access
+Administrator`, and `Cost Management Reader` only at the deployment resource
+group. This permits Bicep and cost queries without a broad subscription role.
+
+Then run **Deploy to Azure** manually with its `cost_limit_usd` input (maximum
+50). The deployment and scheduled cost workflows never place these values in
 the repository.
 
 ## Data, privacy, and security
@@ -221,4 +249,5 @@ score changes. Frontend animation and scene structure live in `static/styles.css
 and `static/js`. New symbols need a domain entry, an original SVG, a map in the
 game script, and tests proving a balanced deck and age constraint.
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). MIT licensed.
+See [CONTRIBUTING.md](CONTRIBUTING.md) and [OPERATIONS.md](OPERATIONS.md). MIT
+licensed.

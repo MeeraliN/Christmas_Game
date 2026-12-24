@@ -23,9 +23,11 @@ const elements = {
   signedInActions: byId("signed-in-actions"),
   startButton: byId("start-button"),
   resumeButton: byId("resume-button"),
+  microsoftLoginButton: byId("microsoft-login-button"),
   devLogin: byId("dev-login-form"),
   devUsername: byId("dev-username"),
   notice: byId("notice"),
+  costLimitBanner: byId("cost-limit-banner"),
   cameraStatus: byId("camera-status"),
   cameraDot: byId("camera-dot"),
   cameraEmpty: byId("camera-empty"),
@@ -186,20 +188,30 @@ function setView(view) {
   elements.bestPill.hidden =
     playing || !state.session?.authenticated || !state.board?.current_user;
   document.title = playing
-    ? `Play — Christmas × Microsoft`
-    : "Christmas × Microsoft";
+    ? `Play — Christmas Game`
+    : "Christmas Game";
 }
 
 function renderSession() {
   const session = state.session;
   const authenticated = Boolean(session?.authenticated && session.user);
-  elements.signedOutActions.hidden = authenticated;
+  const limitReached = Boolean(
+    state.config
+      ? state.config.cost_limit_reached
+      : session?.limit_reached,
+  );
+  elements.costLimitBanner.hidden = !limitReached;
+  elements.microsoftLoginButton.hidden = limitReached;
+  elements.microsoftLoginButton.disabled = limitReached;
+  elements.signedOutActions.hidden = authenticated || limitReached;
   elements.signedInActions.hidden = !authenticated;
-  elements.devLogin.hidden = !state.config?.dev_auth_enabled || authenticated;
+  elements.devLogin.hidden =
+    !state.config?.dev_auth_enabled || authenticated || limitReached;
   elements.profileButton.hidden = !authenticated;
   elements.leaderboardButton.hidden = !authenticated || state.view === "game";
   elements.bestPill.hidden =
     !authenticated || state.view === "game" || !state.board?.current_user;
+  elements.startButton.hidden = limitReached;
   elements.resumeButton.hidden = !state.activeRun;
 
   if (!authenticated) {
@@ -291,6 +303,10 @@ async function refreshBoard() {
 async function startPlaying(resume = false) {
   if (!state.session?.authenticated) {
     notice("Sign in to save your score.");
+    return;
+  }
+  if (!resume && state.config?.cost_limit_reached) {
+    notice("Limit reached");
     return;
   }
   try {
@@ -659,11 +675,23 @@ async function initialize() {
     } else if (params.get("auth") === "failed") {
       notice("Microsoft sign-in was not completed. Try again.");
     }
-    if (params.has("auth")) {
+    if (params.get("limit") === "reached") {
+      notice("Limit reached", 7000);
+    }
+    if (params.has("auth") || params.has("limit")) {
       const clean = new URL(window.location.href);
       clean.searchParams.delete("auth");
+      clean.searchParams.delete("limit");
       window.history.replaceState({}, "", clean);
     }
+    window.setInterval(async () => {
+      try {
+        state.config = await api.getConfig();
+        renderSession();
+      } catch (error) {
+        console.warn("Could not refresh the cost limit state.", error);
+      }
+    }, 60_000);
   } catch (error) {
     state.config = { dev_auth_enabled: false };
     state.session = {

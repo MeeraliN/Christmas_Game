@@ -270,6 +270,22 @@ img {
   text-align: center;
 }
 
+.limit-banner {
+  position: relative;
+  z-index: 20;
+  width: min(520px, calc(100% - 28px));
+  margin: 0 auto 8px;
+  padding: 11px 18px;
+  color: #fff;
+  background: linear-gradient(135deg, #b92d49, #6d294f);
+  border: 1px solid rgba(255, 255, 255, .2);
+  border-radius: 16px;
+  box-shadow: 0 12px 28px rgba(95, 28, 59, .2);
+  font-weight: 850;
+  letter-spacing: .01em;
+  text-align: center;
+}
+
 main {
   width: min(1320px, 100%);
   min-height: calc(100vh - 160px);

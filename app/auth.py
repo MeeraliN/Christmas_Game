@@ -9,7 +9,8 @@ import httpx
 from fastapi import APIRouter, HTTPException, Request, status
 from fastapi.responses import RedirectResponse
 
-from app.repository import ConflictError
+from app.cost_limit import LIMIT_REACHED_MESSAGE
+from app.repository import ConflictError, UsageLimitError
 from app.schemas import DevLoginRequest, SessionResponse
 from app.security import (
     establish_session,
@@ -68,6 +69,8 @@ def session_status(request: Request) -> dict[str, object]:
             "user": None,
             "csrf_token": None,
             "dev_auth_enabled": settings.dev_auth_enabled,
+            "limit_reached": settings.usage_limit_reached,
+            "limit_message": LIMIT_REACHED_MESSAGE,
         }
     csrf_token = request.session.get("csrf_token")
     if not csrf_token:
@@ -78,6 +81,8 @@ def session_status(request: Request) -> dict[str, object]:
         "user": serialize_user(user),
         "csrf_token": csrf_token,
         "dev_auth_enabled": settings.dev_auth_enabled,
+        "limit_reached": settings.usage_limit_reached,
+        "limit_message": LIMIT_REACHED_MESSAGE,
     }
 
 
@@ -93,7 +98,10 @@ def dev_login(
             detail="Not found.",
         )
     try:
-        user = repository_from_request(request).dev_user(payload.username)
+        user = repository_from_request(request).dev_user(
+            payload.username,
+            allow_new=not settings.usage_limit_reached,
+        )
     except ValueError as exc:
         raise HTTPException(
             status_code=422,
@@ -104,12 +112,19 @@ def dev_login(
             status_code=status.HTTP_409_CONFLICT,
             detail=str(exc),
         ) from exc
+    except UsageLimitError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=LIMIT_REACHED_MESSAGE,
+        ) from exc
     csrf_token = establish_session(request, str(user["id"]))
     return {
         "authenticated": True,
         "user": serialize_user(user),
         "csrf_token": csrf_token,
         "dev_auth_enabled": True,
+        "limit_reached": settings.usage_limit_reached,
+        "limit_message": LIMIT_REACHED_MESSAGE,
     }
 
 
@@ -185,10 +200,17 @@ async def microsoft_callback(
         or profile.get("userPrincipalName")
         or "Festive Player"
     )
-    user = repository_from_request(request).create_or_get_user(
-        f"microsoft:{microsoft_id}",
-        str(display_name),
-    )
+    try:
+        user = repository_from_request(request).create_or_get_user(
+            f"microsoft:{microsoft_id}",
+            str(display_name),
+            allow_new=not settings.usage_limit_reached,
+        )
+    except UsageLimitError:
+        return RedirectResponse(
+            f"{settings.app_base_url}/?limit=reached&auth=blocked",
+            status_code=302,
+        )
     establish_session(request, str(user["id"]))
     return RedirectResponse(
         f"{settings.app_base_url}/?auth=success",

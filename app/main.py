@@ -13,6 +13,7 @@ from starlette.middleware.sessions import SessionMiddleware
 from app.auth import router as auth_router
 from app.avatar_cleanup import retry_pending_avatar_cleanup
 from app.config import Settings
+from app.cost_limit import LIMIT_REACHED_MESSAGE
 from app.database import Database
 from app.game_routes import router as game_router
 from app.middleware import AvatarUploadLimitMiddleware
@@ -63,7 +64,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 await cleanup_task
 
     application = FastAPI(
-        title="Christmas × Microsoft",
+        title="Christmas Game",
         description="A privacy-first browser camera gift-sharing game.",
         version="1.0.0",
         docs_url=None,
@@ -125,8 +126,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
 
     @application.get("/api/health")
-    def health() -> dict[str, str]:
-        return {"status": "ok"}
+    def health() -> dict[str, object]:
+        return {
+            "status": "ok",
+            "limit_reached": resolved_settings.usage_limit_reached,
+            "limit_message": LIMIT_REACHED_MESSAGE,
+            "cost_limit_usd": resolved_settings.cost_limit_usd,
+            "cost_limit_state_month": resolved_settings.cost_limit_state_month,
+        }
 
     @application.get("/api/config")
     def public_config() -> dict[str, object]:
@@ -138,6 +145,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             ),
             "camera_requires_https": True,
             "max_avatar_bytes": resolved_settings.max_avatar_bytes,
+            "cost_limit_usd": resolved_settings.cost_limit_usd,
+            "cost_limit_reached": resolved_settings.usage_limit_reached,
+            "cost_limit_state_month": resolved_settings.cost_limit_state_month,
+            "limit_message": LIMIT_REACHED_MESSAGE,
         }
 
     @application.get("/", include_in_schema=False)

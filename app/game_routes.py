@@ -3,7 +3,13 @@ from __future__ import annotations
 from fastapi import APIRouter, HTTPException, Request, status
 
 from app.domain import SYMBOLS
-from app.repository import CooldownError, ConflictError, NotFoundError
+from app.cost_limit import LIMIT_REACHED_MESSAGE
+from app.repository import (
+    CooldownError,
+    ConflictError,
+    NotFoundError,
+    UsageLimitError,
+)
 from app.schemas import (
     GameActionRequest,
     GameRoundResponse,
@@ -38,7 +44,17 @@ def active_run(request: Request) -> dict[str, object] | None:
 def start_run(request: Request) -> dict[str, object]:
     user = current_user(request)
     require_csrf(request)
-    return repository_from_request(request).start_run(str(user["id"]))
+    settings = settings_from_request(request)
+    try:
+        return repository_from_request(request).start_run(
+            str(user["id"]),
+            allow_new=not settings.usage_limit_reached,
+        )
+    except UsageLimitError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=LIMIT_REACHED_MESSAGE,
+        ) from exc
 
 
 @router.post("/jump", response_model=GameRoundResponse)

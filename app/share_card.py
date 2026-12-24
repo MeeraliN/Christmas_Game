@@ -16,7 +16,7 @@ def create_share_card(
         timespec="seconds",
     ).replace("+00:00", "Z")
     return f"""<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
-  <title id="title">Christmas × Microsoft score for {safe_username}</title>
+  <title id="title">Christmas Game score for {safe_username}</title>
   <desc id="desc">{best_score} points, leaderboard rank {rank}, best run {safe_achieved_at}, shared {generated_at}</desc>
   <defs>
     <linearGradient id="night" x1="0" y1="0" x2="1" y2="1">
@@ -34,7 +34,7 @@ def create_share_card(
     <rect y="39" width="34" height="34" rx="8" fill="#00a4ef"/>
     <rect x="39" y="39" width="34" height="34" rx="8" fill="#ffb900"/>
     <path d="M99 9l17 11-17 28 17 11-38 8 6-21z" fill="#ed4b55"/>
-    <text x="136" y="50" fill="#fff" font-family="system-ui,sans-serif" font-size="44" font-weight="800">Christmas × Microsoft</text>
+    <text x="136" y="50" fill="#fff" font-family="system-ui,sans-serif" font-size="44" font-weight="800">Christmas Game</text>
   </g>
   <text x="76" y="220" fill="#9ce9ff" font-family="system-ui,sans-serif" font-size="28" font-weight="700" letter-spacing="4">FESTIVE BEST SCORE</text>
   <text x="76" y="350" fill="#fff" font-family="system-ui,sans-serif" font-size="148" font-weight="900">{best_score}</text>

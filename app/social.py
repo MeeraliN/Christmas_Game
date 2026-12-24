@@ -37,7 +37,7 @@ def share_card(request: Request) -> Response:
         media_type="image/svg+xml",
         headers={
             "Content-Disposition": (
-                f"attachment; filename=christmas-microsoft-{score}.svg"
+                f"attachment; filename=christmas-game-{score}.svg"
             ),
             "Cache-Control": "private, no-store",
         },

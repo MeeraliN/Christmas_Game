@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from collections import Counter
+from dataclasses import replace
 from io import BytesIO
 
 import pytest
@@ -8,6 +9,8 @@ from PIL import Image
 from fastapi.testclient import TestClient
 
 from app.avatar_cleanup import retry_pending_avatar_cleanup
+from app.main import create_app
+from app.repository import UsageLimitError
 from tests.conftest import csrf_headers, login
 
 
@@ -22,8 +25,10 @@ def matching_lift(round_state: dict) -> int:
 def test_public_landing_and_assets_are_available(client: TestClient) -> None:
     landing = client.get("/")
     assert landing.status_code == 200
-    assert "Christmas × Microsoft" in landing.text
+    assert "<title>Christmas Game</title>" in landing.text
     assert "created for fun Merry Christmas Everyone" in landing.text
+    assert 'id="cost-limit-banner"' in landing.text
+    assert "Limit reached" in landing.text
     assert "X-Content-Type-Options" in landing.headers
     assert "Content-Security-Policy" in landing.headers
 
@@ -68,6 +73,103 @@ def test_private_game_and_social_routes_require_sign_in(
     ):
         response = getattr(client, method)(path)
         assert response.status_code == 401
+
+
+def test_cost_limit_state_is_public_and_controls_are_present(
+    settings,
+) -> None:
+    gated_settings = replace(
+        settings,
+        cost_limit_reached=True,
+        cost_limit_state_month="2026-12",
+    )
+    with TestClient(create_app(gated_settings)) as gated_client:
+        health = gated_client.get("/api/health").json()
+        config = gated_client.get("/api/config").json()
+        session = gated_client.get("/api/auth/session").json()
+        script = gated_client.get("/static/js/app.js").text
+
+        assert health["limit_reached"] is True
+        assert health["cost_limit_usd"] == 50
+        assert config["limit_message"] == "Limit reached"
+        assert config["cost_limit_reached"] is True
+        assert session["limit_reached"] is True
+        assert "elements.startButton.hidden = limitReached" in script
+        assert "elements.microsoftLoginButton.hidden = limitReached" in script
+        assert "elements.resumeButton.hidden = !state.activeRun" in script
+
+
+def test_cost_limit_blocks_new_users_and_runs_but_finishes_active_run(
+    client: TestClient,
+    settings,
+) -> None:
+    session = login(client, "existing_player")
+    run = client.post(
+        "/api/game/start",
+        headers=csrf_headers(session),
+    ).json()
+    gated_settings = replace(
+        settings,
+        cost_limit_reached=True,
+        cost_limit_state_month="2026-12",
+    )
+
+    with TestClient(create_app(gated_settings)) as gated_client:
+        assert gated_client.post(
+            "/api/auth/dev-login",
+            json={"username": "new_limited_player"},
+        ).status_code == 503
+        gated_session = login(gated_client, "existing_player")
+        gated_headers = csrf_headers(gated_session)
+        assert gated_client.post(
+            "/api/game/start",
+            headers=gated_headers,
+        ).status_code == 503
+
+        for jump_number in range(1, 22):
+            response = gated_client.post(
+                "/api/game/jump",
+                headers=gated_headers,
+                json={
+                    "run_id": run["run_id"],
+                    "round_number": jump_number,
+                    "lift_index": matching_lift(run["round"]),
+                },
+            )
+            assert response.status_code == 200, response.text
+            run = response.json()
+
+        assert run["finished"] is True
+        assert run["score"] == 105
+
+
+def test_manual_cost_override_is_explicit_and_allows_new_run(
+    settings,
+) -> None:
+    overridden = replace(
+        settings,
+        cost_limit_reached=True,
+        cost_limit_manual_override=True,
+    )
+    with TestClient(create_app(overridden)) as client:
+        session = login(client, "override_operator")
+        response = client.post(
+            "/api/game/start",
+            headers=csrf_headers(session),
+        )
+        assert response.status_code == 200
+        assert client.get("/api/config").json()["cost_limit_reached"] is False
+
+
+def test_repository_rejects_new_account_when_limit_is_active(
+    client: TestClient,
+) -> None:
+    with pytest.raises(UsageLimitError, match="Limit reached"):
+        client.app.state.repository.create_or_get_user(
+            "microsoft:limited-user",
+            "Limited User",
+            allow_new=False,
+        )
 
 
 def test_mutating_routes_require_csrf(client: TestClient) -> None:

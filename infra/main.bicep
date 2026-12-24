@@ -3,7 +3,7 @@ targetScope = 'resourceGroup'
 @description('Short lowercase prefix for the web app and storage account.')
 @minLength(3)
 @maxLength(18)
-param namePrefix string = 'xmasmicrosoft'
+param namePrefix string = 'christmasgame'
 
 param location string = resourceGroup().location
 
@@ -19,9 +19,14 @@ param sessionSecret string
 
 param microsoftTenantId string = 'common'
 param avatarContainer string = 'santa-avatars'
-param budgetAmount int = 25
+@minValue(1)
+@maxValue(50)
+param budgetAmount int = 50
 param budgetContactEmail string = ''
 param budgetStartDate string = utcNow('yyyy-MM-01')
+param costLimitReached bool = false
+param costLimitStateMonth string = utcNow('yyyy-MM')
+param costLimitManualOverride bool = false
 
 var suffix = take(uniqueString(resourceGroup().id), 8)
 var appName = take(toLower('${namePrefix}-${suffix}'), 60)
@@ -126,6 +131,22 @@ resource app 'Microsoft.Web/sites@2023-12-01' = {
         {
           name: 'DEV_AUTH_ENABLED'
           value: 'false'
+        }
+        {
+          name: 'COST_LIMIT_USD'
+          value: string(budgetAmount)
+        }
+        {
+          name: 'COST_LIMIT_REACHED'
+          value: string(costLimitReached)
+        }
+        {
+          name: 'COST_LIMIT_STATE_MONTH'
+          value: costLimitStateMonth
+        }
+        {
+          name: 'COST_LIMIT_MANUAL_OVERRIDE'
+          value: string(costLimitManualOverride)
         }
         {
           name: 'GAME_DATABASE_PATH'
